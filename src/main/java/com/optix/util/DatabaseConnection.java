@@ -14,7 +14,7 @@ public class DatabaseConnection {
 
     private static final String USER = "optix";
 
-    private static final String PASSWORD = "Zxcvbnm@123";
+    private static final String PASSWORD = "Optix@123";
 
     static {
         try {
