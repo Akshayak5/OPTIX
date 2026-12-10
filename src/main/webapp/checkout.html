@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Checkout — OPTIX</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/shop.css">
+<style>
+  /* Cart/checkout thumbnails: show the whole picture, no zoom or crop */
+  .cart-item .thumb, .mini-line .mt { background: #fff !important; overflow: hidden; }
+  .cart-item .thumb img, .mini-line .mt img {
+    display: block !important; width: 100% !important; height: 100% !important;
+    max-width: 100% !important; max-height: 100% !important;
+    object-fit: contain !important; object-position: center !important;
+  }
+</style>
+</head>
+<body class="shop">
+
+<header class="shop-nav">
+  <div class="shop-nav-inner">
+    <a href="index.html" class="shop-logo">OPTIX</a>
+    <ul class="shop-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="eyeglasses.html?category=all">All</a></li>
+      <li><a href="eyeglasses.html?category=eyeglasses">Eyeglasses</a></li>
+      <li><a href="eyeglasses.html?category=sunglasses">Sunglasses</a></li>
+      <li><a href="eyeglasses.html?category=contact-lenses">Contact Lenses</a></li>
+      <li><a href="eyeglasses.html?category=accessories">Accessories</a></li>
+    </ul>
+    <div class="nav-icons shop-icons">
+      <a href="eyeglasses.html" title="Search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></a>
+      <a href="wishlist.html" title="Wishlist"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg><span class="badge" id="wishlistBadge" style="display:none;">0</span></a>
+      <a href="login.html" id="accountLink" class="account-link" title="Account"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span id="accountName"></span></a>
+      <a href="cart.html" title="Cart"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg><span class="badge" id="cartBadge" style="display:none;">0</span></a>
+    </div>
+  </div>
+</header>
+
+<main class="shop-main" id="app"></main>
+
+<div class="shop-toast" id="toast"></div>
+
+<footer class="shop-footer">© 2026 OPTIX. All rights reserved.</footer>
+
+<script src="js/main.js"></script>
+<script src="js/products.js"></script>
+<script src="js/product-images.js"></script>
+<script src="js/optix-power.js"></script>
+<script src="js/shop.js"></script>
+<script>
+(function () {
+  var cart = OptixStore.getCart();
+  var app = document.getElementById("app");
+  var toast = OptixShop.makeToast(document.getElementById("toast"));
+  var inr = OptixShop.inr, esc = OptixShop.esc;
+
+  var step = 1;
+  // Name + mobile come from the logged-in user's account (database via /api/user).
+  // Address, city and pincode are entered fresh each time and are NOT remembered in the browser.
+  var ship = {};
+  try { localStorage.removeItem("optix_shipping"); } catch (e) {}
+  // Card number / CVV are never stored: only the last 4 digits are kept for the review screen.
+  var pay = { method: "upi", upi: "", cardLast4: "", cardName: "", cardOk: false };
+
+
+  var CHECK = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>';
+  var BACK = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>';
+  var LOCK = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
+  var ICON = {
+    upi:  '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="11" y1="18" x2="13" y2="18"/></svg>',
+    card: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>',
+    cod:  '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/></svg>'
+  };
+  var METHODS = {
+    upi:  { title: "UPI", desc: "Google Pay, PhonePe, Paytm or any UPI app" },
+    card: { title: "Credit / Debit Card", desc: "Visa, Mastercard, RuPay, Amex" },
+    cod:  { title: "Cash on Delivery", desc: "Pay when your order arrives" }
+  };
+
+  var STATES = ["Andaman and Nicobar Islands","Andhra Pradesh","Arunachal Pradesh","Assam","Bihar","Chandigarh","Chhattisgarh",
+    "Dadra and Nagar Haveli and Daman and Diu","Delhi","Goa","Gujarat","Haryana","Himachal Pradesh","Jammu and Kashmir","Jharkhand",
+    "Karnataka","Kerala","Ladakh","Lakshadweep","Madhya Pradesh","Maharashtra","Manipur","Meghalaya","Mizoram","Nagaland","Odisha",
+    "Puducherry","Punjab","Rajasthan","Sikkim","Tamil Nadu","Telangana","Tripura","Uttar Pradesh","Uttarakhand","West Bengal"];
+
+  /* ---------------- helpers ---------------- */
+  function selectField(id, label, value, options, err) {
+    var opts = '<option value="">Select ' + label.toLowerCase() + '</option>' + options.map(function (o) {
+      return '<option value="' + esc(o) + '"' + (o === value ? ' selected' : '') + '>' + esc(o) + '</option>';
+    }).join("");
+    return '<div class="field" data-f="' + id + '"><label for="' + id + '">' + label + '</label>' +
+      '<select id="' + id + '" autocomplete="address-level1">' + opts + '</select><div class="err">' + err + '</div></div>';
+  }
+  function field(id, label, value, placeholder, err, opts) {
+    opts = opts || {};
+    var input = '<input id="' + id + '" type="' + (opts.type || "text") + '" placeholder="' + placeholder + '" value="' + esc(value) + '"' +
+      (opts.maxlength ? ' maxlength="' + opts.maxlength + '"' : '') +
+      (opts.inputmode ? ' inputmode="' + opts.inputmode + '"' : '') +
+      (opts.autocomplete ? ' autocomplete="' + opts.autocomplete + '"' : ' autocomplete="off"') + '>';
+    if (opts.prefix) input = '<div class="prefix-wrap"><span class="prefix">' + opts.prefix + '</span>' + input + '</div>';
+    return '<div class="field" data-f="' + id + '"><label for="' + id + '">' + label + '</label>' + input + '<div class="err">' + err + '</div></div>';
+  }
+  function val(id) { var el = document.getElementById(id); return el ? el.value.trim() : ""; }
+  function setInvalid(id, bad) {
+    var f = document.querySelector('[data-f="' + id + '"]');
+    if (f) f.classList.toggle("invalid", bad);
+    return bad;
+  }
+  function luhn(num) {
+    var sum = 0, alt = false;
+    for (var i = num.length - 1; i >= 0; i--) {
+      var n = parseInt(num.charAt(i), 10);
+      if (alt) { n *= 2; if (n > 9) n -= 9; }
+      sum += n; alt = !alt;
+    }
+    return sum % 10 === 0;
+  }
+  function expiryOk(v) {
+    var m = /^(\d{2})\s*\/\s*(\d{2})$/.exec(v);
+    if (!m) return false;
+    var mm = parseInt(m[1], 10), yy = 2000 + parseInt(m[2], 10);
+    if (mm < 1 || mm > 12) return false;
+    var now = new Date();
+    return yy > now.getFullYear() || (yy === now.getFullYear() && mm >= now.getMonth() + 1);
+  }
+
+  /* ---------------- pieces ---------------- */
+  function stepper() {
+    var labels = ["Shipping", "Payment", "Review"], out = "";
+    labels.forEach(function (l, i) {
+      var n = i + 1, cls = n < step ? "done" : (n === step ? "active" : "");
+      out += '<div class="step ' + cls + '"><div class="dot">' + (n < step ? CHECK : n) + '</div><div class="lbl">' + l + '</div></div>';
+      if (n < 3) out += '<div class="step-line ' + (n < step ? "done" : "") + '"></div>';
+    });
+    return '<div class="stepper">' + out + '</div>';
+  }
+
+  function powerSmall(p) {
+    var rx = OptixPower.supports(p) ? OptixPower.get(p.id) : null;
+    return rx ? '<small>' + esc(OptixPower.kind(rx)) + ' power added</small>' : '';
+  }
+
+  function summary(btnLabel) {
+    var entries = OptixShop.cartEntries(cart), t = OptixShop.totals(cart);
+    var lines = entries.map(function (e) {
+      return '<div class="mini-line"><div class="mt">' + (window.optixProductPhoto ? optixProductPhoto(e.p) : optixShapeIcon(e.p.shape, 28, 14, "#111827")) + '</div>' +
+        '<div class="mn">' + esc(e.p.brand) + ' ' + esc(e.p.name) + (e.qty > 1 ? '<small>Qty ' + e.qty + '</small>' : '') + powerSmall(e.p) + '</div>' +
+        '<div class="mp">' + inr(e.p.price * e.qty) + '</div></div>';
+    }).join("");
+    return '<aside class="card summary"><h3>Order Summary</h3>' + lines + '<hr class="mini-sep">' +
+      OptixShop.summaryRows(t) +
+      '<button type="button" class="btn-navy" id="nextBtn">' + btnLabel + '</button></aside>';
+  }
+
+  function shippingPanel() {
+    return '<div class="card panel"><h3>Shipping Address</h3>' +
+      field("f_name", "Full Name", ship.name || "", "Enter your full name", "Please enter your full name.", { autocomplete: "name" }) +
+      field("f_mobile", "Mobile Number", ship.mobile || "", "10-digit mobile number", "Enter a valid 10-digit Indian mobile number.", { type: "tel", maxlength: 10, inputmode: "numeric", prefix: "+91", autocomplete: "tel-national" }) +
+      field("f_addr", "Address", ship.address || "", "House no., Building, Street", "Please enter your full address.", { autocomplete: "street-address" }) +
+      '<div class="field-row">' +
+        field("f_city", "City", ship.city || "", "Enter your city", "Please enter your city.", { autocomplete: "address-level2" }) +
+        field("f_district", "District", ship.district || "", "Enter your district", "Please enter your district.") +
+      '</div>' +
+      '<div class="field-row">' +
+        selectField("f_state", "State", ship.state || "", STATES, "Please select your state.") +
+        field("f_pin", "Pincode", ship.pincode || "", "6-digit pincode", "Enter a valid 6-digit pincode.", { maxlength: 6, inputmode: "numeric", autocomplete: "postal-code" }) +
+      '</div></div>';
+  }
+
+  function paymentPanel() {
+    var opts = Object.keys(METHODS).map(function (k) {
+      var m = METHODS[k], sel = pay.method === k, body = "";
+      if (k === "upi") {
+        body = field("p_upi", "UPI ID", pay.upi, "yourname@bank", "Enter a valid UPI ID (e.g. name@okaxis).");
+      } else if (k === "card") {
+        body = field("p_card", "Card Number", "", "1234 5678 9012 3456", "Enter a valid card number.", { maxlength: 23, inputmode: "numeric", autocomplete: "cc-number" }) +
+          field("p_cname", "Name on Card", pay.cardName, "As printed on the card", "Please enter the name on the card.", { autocomplete: "cc-name" }) +
+          '<div class="field-row">' +
+            field("p_exp", "Expiry (MM/YY)", "", "MM/YY", "Enter a valid, unexpired date.", { maxlength: 5, inputmode: "numeric", autocomplete: "cc-exp" }) +
+            field("p_cvv", "CVV", "", "•••", "Enter the 3 or 4 digit CVV.", { type: "password", maxlength: 4, inputmode: "numeric", autocomplete: "cc-csc" }) +
+          '</div>';
+      } else {
+        body = '<p class="pay-note">Pay in cash or by UPI to our delivery partner when your order arrives. Please keep the exact amount handy.</p>';
+      }
+      return '<div class="pay-opt' + (sel ? " selected" : "") + '" data-m="' + k + '">' +
+        '<button type="button" class="pay-head" data-m="' + k + '" aria-expanded="' + sel + '"><span class="radio"></span>' +
+        '<span><div class="t">' + m.title + '</div><div class="d">' + m.desc + '</div></span><span class="ic">' + ICON[k] + '</span></button>' +
+        '<div class="pay-body">' + body + '</div></div>';
+    }).join("");
+    return '<div class="card panel"><h3>Payment Method</h3><div class="pay-methods">' + opts + '</div>' +
+      '<button type="button" class="back-btn" id="backBtn">' + BACK + ' Back to shipping</button></div>';
+  }
+
+  function payLabel() {
+    if (pay.method === "upi") return "UPI — " + esc(pay.upi);
+    if (pay.method === "card") return "Card ending " + esc(pay.cardLast4);
+    return "Cash on Delivery";
+  }
+
+  function reviewPanel() {
+    return '<div class="card panel"><h3>Review Your Order</h3>' +
+      '<div class="rev-block"><div class="rev-head"><h4>Delivering to</h4><button type="button" data-edit="1">Edit</button></div>' +
+        '<p><strong>' + esc(ship.name) + '</strong> · +91 ' + esc(ship.mobile) + '<br>' + esc(ship.address) + '<br>' + esc(ship.city) + ', ' + esc(ship.district) + '<br>' + esc(ship.state) + ' – ' + esc(ship.pincode) + '</p></div>' +
+      '<div class="rev-block"><div class="rev-head"><h4>Payment</h4><button type="button" data-edit="2">Edit</button></div>' +
+        '<p>' + payLabel() + '</p></div>' +
+      '<div class="rev-block"><div class="rev-head"><h4>Estimated delivery</h4></div><p>Within 4–6 business days after dispatch.</p></div>' +
+      '<button type="button" class="back-btn" id="backBtn">' + BACK + ' Back to payment</button></div>';
+  }
+
+  /* ---------------- render ---------------- */
+  function renderEmpty() {
+    app.innerHTML = '<div class="card empty"><div class="ico"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg></div>' +
+      '<h2>Nothing to check out</h2><p>Your cart is empty. Add a few frames first.</p><a href="eyeglasses.html" class="btn-navy">Browse Eyeglasses</a></div>';
+  }
+
+  function render() {
+    if (!OptixShop.cartEntries(cart).length) { renderEmpty(); return; }
+    var left, label;
+    if (step === 1) { left = shippingPanel(); label = "Continue to Payment"; }
+    else if (step === 2) { left = paymentPanel(); label = "Continue to Review"; }
+    else { left = reviewPanel(); label = "Place Order — " + inr(OptixShop.totals(cart).total); }
+    app.innerHTML = stepper() + '<div class="two-col"><div>' + left + '</div>' + summary(label) + '</div>';
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function renderSuccess(order) {
+    var how = order.method === "cod" ? "You'll pay " + inr(order.total) + " on delivery." : "Your payment of " + inr(order.total) + " was received.";
+    app.innerHTML = '<div class="card success"><div class="ico"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></div>' +
+      '<h2>Order placed!</h2><p>Thank you, ' + esc(order.name.split(" ")[0]) + '. ' + how + '</p>' +
+      '<p>We\'ll deliver to ' + esc(order.city) + ', ' + esc(order.district) + ', ' + esc(order.state) + ' – ' + esc(order.pincode) + '.</p>' +
+      '<div class="order-id">Order ID: ' + esc(order.id) + '</div><br>' +
+      '<a href="eyeglasses.html" class="btn-navy">Continue Shopping</a></div>';
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  /* ---------------- validation per step ---------------- */
+  function validateShipping() {
+    var name = val("f_name"), mobile = val("f_mobile").replace(/[\s-]/g, ""), addr = val("f_addr"), city = val("f_city"), pin = val("f_pin");
+    var district = val("f_district"), state = val("f_state");
+    var bad = [
+      setInvalid("f_name", !/^[A-Za-z][A-Za-z .'\-]{1,59}$/.test(name)),
+      setInvalid("f_mobile", !/^[6-9]\d{9}$/.test(mobile)),
+      setInvalid("f_addr", addr.length < 8),
+      setInvalid("f_city", !/^[A-Za-z][A-Za-z .'\-]{1,39}$/.test(city)),
+      setInvalid("f_district", !/^[A-Za-z][A-Za-z .'\-]{1,59}$/.test(district)),
+      setInvalid("f_state", STATES.indexOf(state) < 0),
+      setInvalid("f_pin", !/^[1-9]\d{5}$/.test(pin))
+    ];
+    if (bad.some(Boolean)) { var first = app.querySelector(".field.invalid input"); if (first) first.focus(); return false; }
+    ship = { name: name, mobile: mobile, address: addr, city: city, district: district, state: state, pincode: pin };
+    return true;
+  }
+
+  function validatePayment() {
+    if (pay.method === "upi") {
+      var upi = val("p_upi");
+      if (setInvalid("p_upi", !/^[A-Za-z0-9._\-]{2,64}@[A-Za-z]{2,32}$/.test(upi))) { document.getElementById("p_upi").focus(); return false; }
+      pay.upi = upi;
+      return true;
+    }
+    if (pay.method === "card") {
+      var num = val("p_card").replace(/\s/g, ""), nm = val("p_cname"), exp = val("p_exp"), cvv = val("p_cvv");
+      var bad = [
+        setInvalid("p_card", !(/^\d{13,19}$/.test(num) && luhn(num))),
+        setInvalid("p_cname", nm.length < 2),
+        setInvalid("p_exp", !expiryOk(exp)),
+        setInvalid("p_cvv", !/^\d{3,4}$/.test(cvv))
+      ];
+      if (bad.some(Boolean)) { var first = app.querySelector(".field.invalid input"); if (first) first.focus(); return false; }
+      pay.cardLast4 = num.slice(-4); pay.cardName = nm;
+      return true;
+    }
+    return true; // cash on delivery
+  }
+
+  function placeOrder() {
+    var btn = document.getElementById("nextBtn");
+    btn.disabled = true; btn.textContent = "Processing…";
+
+    var entries = OptixShop.cartEntries(cart);
+    var body = new URLSearchParams();
+    for (var i = 0; i < entries.length; i++) {
+      var ep = entries[i].p, rx = OptixPower.supports(ep) ? OptixPower.get(ep.id) : null;
+      if (!rx) continue;
+      var bad = OptixPower.validate(rx);
+      if (bad) { btn.disabled = false; btn.textContent = "Place Order \u2014 " + inr(OptixShop.totals(cart).total); toast(ep.name + ": " + bad); return; }
+      body.append("power_" + ep.id, OptixPower.encode(rx));
+    }
+    body.append("items", entries.map(function (e) { return e.p.id + ":" + e.qty; }).join(","));
+    body.append("name", ship.name);
+    body.append("phone", ship.mobile);
+    body.append("address", ship.address);
+    body.append("city", ship.city);
+    body.append("district", ship.district);
+    body.append("state", ship.state);
+    body.append("pincode", ship.pincode);
+    body.append("payment", pay.method);
+    body.append("promo", OptixShop.getPromo());
+
+    // Only shipping + payment *type* go to the server - never card numbers or CVV.
+    fetch("place-order", { method: "POST", body: body, credentials: "same-origin" })
+      .then(function (res) { return res.json().then(function (j) { return { ok: res.ok, data: j }; }); })
+      .then(function (r) {
+        if (!r.ok || !r.data.ok) throw new Error(r.data.error || "We couldn't place your order.");
+        var d = r.data;
+        var order = {
+          id: d.orderCode, date: new Date().toISOString(), name: ship.name, city: ship.city, district: ship.district, state: ship.state, pincode: ship.pincode,
+          method: pay.method, methodLabel: pay.method === "card" ? "Card ending " + pay.cardLast4 : (pay.method === "upi" ? "UPI" : "Cash on Delivery"),
+          items: entries.map(function (e) { return { id: e.p.id, name: e.p.brand + " " + e.p.name, qty: e.qty, price: e.p.price }; }),
+          subtotal: d.subtotal, discount: d.discount, shipping: d.shipping, total: d.total
+        };
+        OptixShop.saveOrder(order);
+        cart.clear(); OptixStore.saveCart(cart); OptixPower.clearAll(); OptixStore.refreshBadges(); OptixShop.setPromo("");
+        renderSuccess(order);
+      })
+      .catch(function (err) {
+        btn.disabled = false; btn.textContent = "Place Order — " + inr(OptixShop.totals(cart).total);
+        toast(err.message || "We couldn't place your order. Please try again.");
+      });
+  }
+
+  /* ---------------- events ---------------- */
+  app.addEventListener("click", function (e) {
+    var head = e.target.closest(".pay-head");
+    if (head) {
+      pay.method = head.dataset.m;
+      document.querySelectorAll(".pay-opt").forEach(function (o) {
+        var sel = o.dataset.m === pay.method;
+        o.classList.toggle("selected", sel);
+        o.querySelector(".pay-head").setAttribute("aria-expanded", sel);
+      });
+      return;
+    }
+    var edit = e.target.closest("[data-edit]");
+    if (edit) { step = parseInt(edit.dataset.edit, 10); render(); return; }
+    if (e.target.closest("#backBtn")) { step = Math.max(1, step - 1); render(); return; }
+    if (e.target.closest("#nextBtn")) {
+      if (step === 1) { if (validateShipping()) { step = 2; render(); } }
+      else if (step === 2) { if (validatePayment()) { step = 3; render(); } else toast("Please fix the highlighted fields"); }
+      else placeOrder();
+    }
+  });
+
+  // Live formatting + clear errors while typing
+  app.addEventListener("input", function (e) {
+    var el = e.target, id = el.id;
+    if (id === "f_mobile" || id === "f_pin" || id === "p_cvv") el.value = el.value.replace(/\D/g, "");
+    if (id === "p_card") el.value = el.value.replace(/\D/g, "").slice(0, 19).replace(/(.{4})/g, "$1 ").trim();
+    if (id === "p_exp") {
+      var d = el.value.replace(/\D/g, "").slice(0, 4);
+      el.value = d.length > 2 ? d.slice(0, 2) + "/" + d.slice(2) : d;
+    }
+    var f = el.closest(".field");
+    if (f) f.classList.remove("invalid");
+  });
+
+  app.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" && e.target.tagName === "INPUT") { e.preventDefault(); var b = document.getElementById("nextBtn"); if (b) b.click(); }
+  });
+
+  // Prefill name + phone from the account created at registration, then draw the page.
+  fetch("api/user", { credentials: "same-origin", headers: { "Accept": "application/json" } })
+    .then(function (res) { if (!res.ok) throw new Error("Not logged in"); return res.json(); })
+    .then(function (user) {
+      if (user.fullName) ship.name = user.fullName;
+      if (user.phone) ship.mobile = String(user.phone).replace(/\D/g, "").slice(-10);
+    })
+    .catch(function () { /* guest: leave the fields empty */ })
+    .then(render);
+})();
+</script>
+</body>
+</html>

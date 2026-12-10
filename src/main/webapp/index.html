@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OPTIX — See the world. Be different.</title>
+
+<link rel="stylesheet" href="css/style.css">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+/* Account area */
+.account-link {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.account-name {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--violet-900, #34208f);
+    max-width: 120px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.logout-link {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--violet-600, #4B2FCB);
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.logout-link:hover {
+    text-decoration: underline;
+}
+</style>
+</head>
+
+<body>
+
+<!-- Announcement -->
+<div class="announce">
+    Free shipping on orders above ₹999
+    &nbsp;•&nbsp;
+    7-day easy returns
+    &nbsp;•&nbsp;
+    2-year frame warranty
+</div>
+
+
+<!-- ================= NAVBAR ================= -->
+
+<header class="navbar">
+
+    <div class="nav-inner">
+
+        <!-- Logo -->
+        <a href="index.html" class="logo">
+            OPT<span>IX</span>
+        </a>
+
+
+        <!-- Navigation -->
+        <ul class="nav-links">
+
+            <li>
+                <a href="eyeglasses.html?category=all">
+                    All
+                </a>
+            </li>
+
+            <li>
+                <a href="eyeglasses.html?category=eyeglasses">
+                    Eyeglasses
+                </a>
+            </li>
+
+            <li>
+                <a href="eyeglasses.html?category=sunglasses">
+                    Sunglasses
+                </a>
+            </li>
+
+            <li>
+                <a href="eyeglasses.html?category=contact-lenses">
+                    Contact Lenses
+                </a>
+            </li>
+
+            <li>
+                <a href="eyeglasses.html?category=accessories">
+                    Accessories
+                </a>
+            </li>
+
+        </ul>
+
+
+        <!-- Search -->
+        <div class="nav-search">
+
+            <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2">
+
+                <circle
+                    cx="11"
+                    cy="11"
+                    r="7">
+                </circle>
+
+                <line
+                    x1="21"
+                    y1="21"
+                    x2="16.65"
+                    y2="16.65">
+                </line>
+
+            </svg>
+
+            <input
+                type="text"
+                placeholder="Search for frames, brands...">
+
+        </div>
+
+
+        <!-- ================= ACCOUNT / WISHLIST / CART ================= -->
+
+        <div class="nav-icons">
+
+            <!-- Account -->
+            <a
+                href="login.html"
+                id="accountLink"
+                class="account-link"
+                title="Login">
+
+                <svg
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2">
+
+                    <path
+                        d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2">
+                    </path>
+
+                    <circle
+                        cx="12"
+                        cy="7"
+                        r="4">
+                    </circle>
+
+                </svg>
+
+                <span id="accountName"></span>
+
+            </a>
+
+
+            <!-- Wishlist -->
+            <a
+                href="wishlist.html"
+                title="Wishlist">
+
+                <svg
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2">
+
+                    <path
+                        d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z">
+                    </path>
+
+                </svg>
+
+                <span class="badge" id="wishlistBadge" style="display:none;">0</span>
+
+            </a>
+
+
+            <!-- Cart -->
+            <a
+                href="cart.html"
+                title="Cart">
+
+                <svg
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2">
+
+                    <circle
+                        cx="9"
+                        cy="21"
+                        r="1">
+                    </circle>
+
+                    <circle
+                        cx="20"
+                        cy="21"
+                        r="1">
+                    </circle>
+
+                    <path
+                        d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6">
+                    </path>
+
+                </svg>
+
+                <span class="badge" id="cartBadge" style="display:none;">0</span>
+
+            </a>
+
+        </div>
+
+
+        <!-- Mobile menu -->
+        <button
+            class="nav-toggle"
+            aria-label="Menu">
+
+            <svg
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2">
+
+                <line
+                    x1="3"
+                    y1="6"
+                    x2="21"
+                    y2="6">
+                </line>
+
+                <line
+                    x1="3"
+                    y1="12"
+                    x2="21"
+                    y2="12">
+                </line>
+
+                <line
+                    x1="3"
+                    y1="18"
+                    x2="21"
+                    y2="18">
+                </line>
+
+            </svg>
+
+        </button>
+
+    </div>
+
+</header>
+
+
+<!-- ================= HERO ================= -->
+
+<section class="hero">
+
+    <div class="hero-copy">
+
+        <div class="eyebrow">
+            PREMIUM EYEWEAR, MADE FOR YOU
+        </div>
+
+        <h1>
+            See the world.<br>
+            Be different.
+        </h1>
+
+        <p>
+            Frames engineered for comfort, styled for every face.
+            Try up to 4 pairs at home before you commit.
+        </p>
+
+        <div class="hero-actions">
+
+            <a
+                href="eyeglasses.html?category=all"
+                class="btn btn-primary">
+                Shop All Glasses
+            </a>
+            <a
+                href="eyeglasses.html?category=eyeglasses"
+                class="btn btn-outline"
+                style="margin-left:12px;">
+                Shop Eyeglasses
+            </a>
+        </div>
+
+    </div>
+
+
+    <div class="hero-art">
+
+        <svg
+            viewBox="0 0 300 160"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg">
+
+            <circle
+                cx="88"
+                cy="80"
+                r="54"
+                stroke="white"
+                stroke-width="7">
+            </circle>
+
+            <circle
+                cx="212"
+                cy="80"
+                r="54"
+                stroke="white"
+                stroke-width="7">
+            </circle>
+
+            <path
+                d="M142 76 Q150 66 158 76"
+                stroke="white"
+                stroke-width="7"
+                fill="none">
+            </path>
+
+            <path
+                d="M34 80 Q10 78 4 60"
+                stroke="white"
+                stroke-width="7"
+                fill="none"
+                stroke-linecap="round">
+            </path>
+
+            <path
+                d="M266 80 Q290 78 296 60"
+                stroke="white"
+                stroke-width="7"
+                fill="none"
+                stroke-linecap="round">
+            </path>
+
+        </svg>
+
+        <div class="hero-tag">
+            ★ 4.7/5 from 40,000+ happy customers
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ================= FEATURES ================= -->
+
+<section class="features">
+
+    <div class="feature">
+
+        <span class="icon">
+
+            <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2">
+
+                <path
+                    d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z">
+                </path>
+
+            </svg>
+
+        </span>
+
+        <div>
+            <strong>100% Authentic</strong>
+            <small>Genuine products, trusted brands</small>
+        </div>
+
+    </div>
+
+
+    <div class="feature">
+
+        <span class="icon">
+
+            <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2">
+
+                <rect
+                    x="1"
+                    y="3"
+                    width="15"
+                    height="13">
+                </rect>
+
+                <path
+                    d="M16 8h4l3 3v5h-7V8z">
+                </path>
+
+                <circle
+                    cx="5.5"
+                    cy="18.5"
+                    r="2.5">
+                </circle>
+
+                <circle
+                    cx="18.5"
+                    cy="18.5"
+                    r="2.5">
+                </circle>
+
+            </svg>
+
+        </span>
+
+        <div>
+            <strong>Free Shipping</strong>
+            <small>On orders above ₹999</small>
+        </div>
+
+    </div>
+
+
+    <div class="feature">
+
+        <span class="icon">
+
+            <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2">
+
+                <polyline points="1 4 1 10 7 10">
+                </polyline>
+
+                <path
+                    d="M3.5 15a9 9 0 1 0 2-9.5L1 10">
+                </path>
+
+            </svg>
+
+        </span>
+
+        <div>
+            <strong>7 Days Return</strong>
+            <small>Easy returns &amp; exchanges</small>
+        </div>
+
+    </div>
+
+
+    <div class="feature">
+
+        <span class="icon">
+
+            <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2">
+
+                <path
+                    d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z">
+                </path>
+
+                <path
+                    d="M9 12l2 2 4-4">
+                </path>
+
+            </svg>
+
+        </span>
+
+        <div>
+            <strong>2 Years Warranty</strong>
+            <small>On frames and lenses</small>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ================= CATEGORY ================= -->
+
+<section class="section">
+
+    <div class="section-head">
+        <h2>Shop by category</h2>
+    </div>
+
+
+    <div class="categories">
+
+        <a
+            href="eyeglasses.html?category=eyeglasses"
+            class="category">
+
+            <div class="cat-icon">
+
+                <svg
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2">
+
+                    <circle
+                        cx="7"
+                        cy="12"
+                        r="4">
+                    </circle>
+
+                    <circle
+                        cx="17"
+                        cy="12"
+                        r="4">
+                    </circle>
+
+                    <path
+                        d="M11 12h2">
+                    </path>
+
+                </svg>
+
+            </div>
+
+            <span>Eyeglasses</span>
+
+        </a>
+
+
+        <a
+            href="eyeglasses.html?category=sunglasses"
+            class="category">
+
+            <div class="cat-icon">
+
+                <svg
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="currentColor"
+                    stroke="none">
+
+                    <path
+                        d="M2 10h6l1.5 1.5H14.5L16 10h6v3a5 5 0 0 1-10 .3A5 5 0 0 1 2 13v-3z">
+                    </path>
+
+                </svg>
+
+            </div>
+
+            <span>Sunglasses</span>
+
+        </a>
+
+
+        <a
+            href="eyeglasses.html?category=contact-lenses"
+            class="category">
+
+            <div class="cat-icon">
+
+                <svg
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2">
+
+                    <circle
+                        cx="12"
+                        cy="12"
+                        r="8">
+                    </circle>
+
+                    <circle
+                        cx="12"
+                        cy="12"
+                        r="3">
+                    </circle>
+
+                </svg>
+
+            </div>
+
+            <span>Contact Lenses</span>
+
+        </a>
+
+
+        <a
+            href="eyeglasses.html?category=accessories"
+            class="category">
+
+            <div class="cat-icon">
+
+                <svg
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2">
+
+                    <rect
+                        x="4"
+                        y="9"
+                        width="16"
+                        height="10"
+                        rx="2">
+                    </rect>
+
+                    <path
+                        d="M8 9V6a4 4 0 0 1 8 0v3">
+                    </path>
+
+                </svg>
+
+            </div>
+
+            <span>Accessories</span>
+
+        </a>
+
+    </div>
+
+</section>
+
+
+<!-- ================= TRENDING PRODUCTS ================= -->
+
+<section class="section">
+
+    <div class="section-head">
+
+        <h2>Trending now</h2>
+
+        <a href="eyeglasses.html?category=all">
+            View all →
+        </a>
+
+    </div>
+
+
+    <div class="product-grid" id="trendingGrid">
+        <p style="grid-column:1/-1;color:var(--ink-soft);">Loading…</p>
+    </div>
+
+</section>
+
+
+<!-- ================= PROMOTION ================= -->
+
+<section class="section">
+
+    <div class="promo">
+
+        <div>
+
+            <h3>
+                Summer Sale — Up to 50% Off
+            </h3>
+
+            <p>
+                On sunglasses, storewide. Limited period offer.
+            </p>
+
+        </div>
+
+        <a
+            href="eyeglasses.html?category=sunglasses"
+            class="btn"
+            style="background:#fff;color:var(--violet-700);">
+
+            Shop Now
+
+        </a>
+
+    </div>
+
+</section>
+
+
+<!-- ================= BRANDS ================= -->
+
+<section class="brand-strip">
+
+    <span>Ray·Ban</span>
+    <span>OAKLEY</span>
+    <span>VOGUE</span>
+    <span>fastrack</span>
+    <span>TOM FORD</span>
+    <span>PRADA</span>
+
+</section>
+
+
+<!-- ================= FOOTER ================= -->
+
+<footer>
+
+    <div class="footer-grid">
+
+        <div>
+
+            <a
+                href="index.html"
+                class="logo">
+
+                <span>OPTIX</span>
+
+            </a>
+
+            <p
+                style="font-size:.84rem;margin-top:12px;max-width:260px;">
+
+                OPTIX is your one-stop destination for premium eyewear.
+                Stylish. Authentic. Affordable.
+
+            </p>
+
+        </div>
+
+
+        <div>
+
+            <h5>Shop</h5>
+
+            <ul>
+
+                <li>
+                    <a href="eyeglasses.html?category=eyeglasses">
+                        Eyeglasses
+                    </a>
+                </li>
+
+                <li>
+                    <a href="eyeglasses.html?category=sunglasses">
+                        Sunglasses
+                    </a>
+                </li>
+
+                <li>
+                    <a href="eyeglasses.html?category=contact-lenses">
+                        Contact Lenses
+                    </a>
+                </li>
+
+                <li>
+                    <a href="eyeglasses.html?category=accessories">
+                        Accessories
+                    </a>
+                </li>
+
+            </ul>
+
+        </div>
+
+
+        <div>
+
+            <h5>Customer Care</h5>
+
+            <ul>
+
+                <li>
+                    <a href="#">
+                        About Us
+                    </a>
+                </li>
+
+                <li>
+                    <a href="#">
+                        Contact Us
+                    </a>
+                </li>
+
+                <li>
+                    <a href="#">
+                        FAQ
+                    </a>
+                </li>
+
+                <li>
+                    <a href="#">
+                        Order Tracking
+                    </a>
+                </li>
+
+            </ul>
+
+        </div>
+
+
+        <div>
+
+            <h5>Helpful Links</h5>
+
+            <ul>
+
+                <li>
+                    <a href="#">
+                        Wishlist
+                    </a>
+                </li>
+
+                <li>
+                    <a href="#">
+                        Returns &amp; Exchanges
+                    </a>
+                </li>
+
+                <li>
+                    <a href="#">
+                        Warranty
+                    </a>
+                </li>
+
+                <li>
+                    <a href="#">
+                        Blog
+                    </a>
+                </li>
+
+            </ul>
+
+        </div>
+
+
+        <div>
+
+            <h5>Stay Connected</h5>
+
+            <ul>
+
+                <li>
+                    <a href="#">
+                        Facebook
+                    </a>
+                </li>
+
+                <li>
+                    <a href="#">
+                        Instagram
+                    </a>
+                </li>
+
+                <li>
+                    <a href="#">
+                        Twitter
+                    </a>
+                </li>
+
+            </ul>
+
+        </div>
+
+    </div>
+
+
+    <div class="footer-bottom">
+
+        © 2026 OPTIX. All rights reserved.
+
+        &nbsp;|&nbsp;
+
+        <a href="#">
+            Privacy Policy
+        </a>
+
+        &nbsp;|&nbsp;
+
+        <a href="#">
+            Terms &amp; Conditions
+        </a>
+
+    </div>
+
+</footer>
+
+
+<!-- Main JavaScript -->
+<script src="js/main.js"></script>
+<script src="js/products.js"></script>
+<script>
+/* "Trending now": products the admin has marked Featured (GET /catalog?featured=1). */
+(function () {
+  var grid = document.getElementById("trendingGrid");
+  if (!grid) return;
+
+  function esc(v) {
+    return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function inr(n) { return "\u20B9" + Number(n).toLocaleString("en-IN"); }
+
+  var HEART = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>';
+
+  function badge(p) {
+    if (p.originalPrice && p.originalPrice > p.price) {
+      var pct = Math.round((1 - p.price / p.originalPrice) * 100);
+      return '<span class="product-flag sale">' + pct + '% OFF</span>';
+    }
+    if (!p.flag) return "";
+    return '<span class="product-flag' + (p.flag === "SALE" ? " sale" : "") + '">' + esc(p.flag) + '</span>';
+  }
+
+  function render(list) {
+    if (!list.length) {
+      grid.innerHTML = '<p style="grid-column:1/-1;color:var(--ink-soft);">New arrivals are on their way. <a href="eyeglasses.html">Browse all frames</a></p>';
+      return;
+    }
+    var wl = OptixStore.getWishlist(), cart = OptixStore.getCart();
+    grid.innerHTML = list.slice(0, 4).map(function (p) {
+      var media = p.image
+        ? '<img src="' + esc(p.image) + '" alt="' + esc(p.brand + " " + p.name) + '" loading="lazy" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;">'
+        : optixShapeIcon(p.shape, 110, 55);
+      return '<div class="product-card" data-id="' + p.id + '" style="cursor:pointer;">' +
+        '<div class="product-thumb" style="overflow:hidden;">' + badge(p) +
+          '<button class="wishlist-btn' + (wl.has(p.id) ? " active" : "") + '" data-id="' + p.id + '" title="Add to wishlist" aria-label="Add to wishlist">' + HEART + '</button>' +
+          media +
+        '</div>' +
+        '<div class="product-info"><div class="brand">' + esc(p.brand) + '</div><h4>' + esc(p.name) + '</h4>' +
+          '<div class="price-row"><span class="price">' + inr(p.price) +
+          (p.originalPrice ? ' <s style="font-weight:400;font-size:.8em;color:var(--ink-soft)">' + inr(p.originalPrice) + '</s>' : '') +
+          '</span><span class="rating">\u2605 ' + p.rating + '</span></div>' +
+          (p.stock > 0
+            ? '<button class="add-cart-btn' + (cart.has(p.id) ? ' added' : '') + '" data-id="' + p.id + '">' + (cart.has(p.id) ? '\u2713 In Cart' : 'Add to Cart') + '</button>'
+            : '<button class="add-cart-btn" disabled style="opacity:.55;cursor:not-allowed">Out of stock</button>') +
+          '</div></div>';
+    }).join("");
+  }
+
+  grid.addEventListener("click", function (e) {
+    var cartBtn = e.target.closest(".add-cart-btn");
+    if (cartBtn) {
+      if (cartBtn.disabled) return;
+      var cid = parseInt(cartBtn.dataset.id, 10), c = OptixStore.getCart();
+      c.set(cid, (c.get(cid) || 0) + 1);
+      OptixStore.saveCart(c); OptixStore.refreshBadges();
+      cartBtn.textContent = "\u2713 In Cart"; cartBtn.classList.add("added");
+      return;
+    }
+    var btn = e.target.closest(".wishlist-btn");
+    if (!btn) {
+      var card = e.target.closest(".product-card");
+      if (card) window.location.href = "product.html?id=" + card.dataset.id;
+      return;
+    }
+    var id = parseInt(btn.dataset.id, 10), wl = OptixStore.getWishlist();
+    if (wl.has(id)) wl["delete"](id); else wl.add(id);
+    OptixStore.saveWishlist(wl);
+    btn.classList.toggle("active", wl.has(id));
+    OptixStore.refreshBadges();
+  });
+
+  fetch("catalog?featured=1", { credentials: "same-origin" })
+    .then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
+    .then(render)
+    .catch(function () {
+      grid.innerHTML = '<p style="grid-column:1/-1;color:var(--ink-soft);">Couldn\'t load products right now. <a href="eyeglasses.html">Browse all frames</a></p>';
+    });
+})();
+</script>
+
+
+</body>
+</html>

@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Eyeglasses — OPTIX</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* Product photo styling (the original stylesheet only accounted for the
+     inline SVG icon, so this adds equivalent rules for a real <img>). */
+  .product-thumb { position: relative; overflow: hidden; }
+  .product-card { cursor: pointer; }
+  .product-photo {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    border-radius: inherit;
+  }
+  .scroll-list { max-height: 190px; overflow-y: auto; padding-right: 4px; }
+  .filters label .cnt { margin-left: auto; color: var(--ink-soft); font-size: .76rem; }
+  .filters .swatch { position: relative; }
+  .listing-top { gap: 12px; flex-wrap: wrap; }
+  .listing-top .top-controls { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
+</style>
+</head>
+<body>
+
+<header class="navbar">
+  <div class="nav-inner">
+    <a href="index.html" class="logo">OPT<span>IX</span></a>
+    <ul class="nav-links">
+      <li><a href="eyeglasses.html?category=all">All</a></li>
+      <li><a href="eyeglasses.html?category=eyeglasses">Eyeglasses</a></li>
+      <li><a href="eyeglasses.html?category=sunglasses">Sunglasses</a></li>
+      <li><a href="eyeglasses.html?category=contact-lenses">Contact Lenses</a></li>
+      <li><a href="eyeglasses.html?category=accessories">Accessories</a></li>
+    </ul>
+    <div class="nav-search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" id="navSearchInput" placeholder="Search for frames, brands...">
+    </div>
+    <div class="nav-icons">
+      <a href="login.html" id="accountLink" class="account-link" title="Account"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span id="accountName"></span></a>
+      <a href="wishlist.html" id="wishlistLink" title="Wishlist"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg><span class="badge" id="wishlistBadge" style="display:none;">0</span></a>
+      <a href="cart.html" id="cartLink" title="Cart"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg><span class="badge" id="cartBadge" style="display:none;">0</span></a>
+    </div>
+  </div>
+</header>
+
+<div class="breadcrumb"><a href="index.html">Home</a> &nbsp;/&nbsp; Eyeglasses</div>
+
+<div class="listing">
+  <aside class="filters">
+    <h3>Filters <a href="#" id="clearFiltersBtn">Clear All</a></h3>
+
+    <div class="filter-group">
+      <h4>Category</h4>
+      <div id="categoryFilters"></div>
+    </div>
+
+    <div class="filter-group">
+      <h4>Gender</h4>
+      <div id="genderFilters"></div>
+    </div>
+
+    <div class="filter-group">
+      <h4>Brand</h4>
+      <div id="brandFilters" class="scroll-list"></div>
+    </div>
+
+    <div class="filter-group">
+      <h4>Frame Shape</h4>
+      <div id="shapeFilters"></div>
+    </div>
+
+    <div class="filter-group">
+      <h4>Frame Colour</h4>
+      <div class="swatches" id="colorFilters"></div>
+    </div>
+
+    <div class="filter-group">
+      <h4>Availability</h4>
+      <label><input type="checkbox" id="inStockOnly"> In stock only</label>
+    </div>
+
+    <div class="filter-group">
+      <h4>Price</h4>
+      <input type="range" id="priceRange" min="0" max="20000" value="20000" style="width:100%;accent-color:var(--violet-600);">
+      <div style="display:flex;justify-content:space-between;font-size:.76rem;color:var(--ink-soft);"><span id="priceMin">₹0</span><span id="priceValue">₹20,000</span></div>
+    </div>
+
+    <button class="btn btn-primary btn-block" id="applyFiltersBtn">Apply Filters</button>
+  </aside>
+
+  <div class="listing-results">
+    <div class="listing-top">
+      <span id="resultsCount"></span>
+      <span class="top-controls">
+        <span>Show:
+          <select id="pageSizeSelect">
+            <option value="0" selected>All</option>
+            <option value="8">8 per page</option>
+            <option value="16">16 per page</option>
+            <option value="24">24 per page</option>
+          </select>
+        </span>
+        <span>Sort by:
+          <select id="sortSelect">
+            <option value="popularity">Popularity</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+            <option value="newest">Newest</option>
+          </select>
+        </span>
+      </span>
+    </div>
+
+    <div class="product-grid" id="productGrid"></div>
+
+    <div class="pagination" id="paginationEl"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<footer>
+  <div class="footer-bottom">© 2026 OPTIX. All rights reserved.</div>
+</footer>
+
+<script src="js/main.js"></script>
+<script src="js/product-images.js"></script>
+<script>
+(function () {
+  // ------------------------------------------------------------------
+  // Demo catalogue — rendered + filtered client-side (no backend needed).
+  // ------------------------------------------------------------------
+  // Live catalogue from the database (GET /catalog) - managed in the admin panel.
+  let PRODUCTS = [];
+  const params = new URLSearchParams(location.search);
+  // No ?category= (or category=all) means: show every product.
+  const CATEGORY = (params.get("category") || "all").toLowerCase();
+  const CATEGORY_LABELS = { all: "All Products", eyeglasses: "Eyeglasses", sunglasses: "Sunglasses", "contact-lenses": "Contact Lenses", accessories: "Accessories" };
+  const GENDER_LABELS = { men: "Men", women: "Women", unisex: "Unisex" };
+
+  // Fallback lists; replaced by the admin-managed ones from /catalog?options=1
+  let SHAPES = [{ code: "round", label: "Round" }, { code: "square", label: "Square" }, { code: "rect", label: "Rectangle" }, { code: "aviator", label: "Aviator" }, { code: "cateye", label: "Cat Eye" }];
+  let COLORS = [{ hex: "#1D1633", label: "Black" }, { hex: "#B23A3A", label: "Red" }, { hex: "#3A5CB2", label: "Blue" }, { hex: "#5F3AF0", label: "Violet" }, { hex: "#C79A3B", label: "Gold" }, { hex: "#8A8A8A", label: "Grey" }, { hex: "#FFFFFF", label: "White" }];
+
+  function prettify(code) {
+    return String(code || "").replace(/[-_]+/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+  }
+
+
+  function esc(v) {
+    return String(v == null ? "" : v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  // ------------------------------------------------------------------
+  // State
+  // ------------------------------------------------------------------
+  const state = {
+    categories: new Set(CATEGORY === "all" ? [] : [CATEGORY]),
+    genders: new Set(),
+    brands: new Set(),
+    shapes: new Set(),
+    colors: new Set(),
+    inStockOnly: false,
+    maxPrice: Infinity,
+    search: "",
+    sort: "popularity",
+    page: 1,
+    pageSize: 0, // 0 = show everything on one page
+  };
+
+  let wishlist = new Set(JSON.parse(localStorage.getItem("optix_wishlist") || "[]"));
+  let cart = new Map(JSON.parse(localStorage.getItem("optix_cart") || "[]"));
+
+  function saveWishlist() { localStorage.setItem("optix_wishlist", JSON.stringify([...wishlist])); }
+  function saveCart() { localStorage.setItem("optix_cart", JSON.stringify([...cart])); }
+
+  // ------------------------------------------------------------------
+  // Toast
+  // ------------------------------------------------------------------
+  const toastEl = document.getElementById("toast");
+  let toastTimer = null;
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2200);
+  }
+
+  // ------------------------------------------------------------------
+  // Badges
+  // ------------------------------------------------------------------
+  const wishlistBadge = document.getElementById("wishlistBadge");
+  const cartBadge = document.getElementById("cartBadge");
+  function updateBadges() {
+    const cartCount = [...cart.values()].reduce((a, b) => a + b, 0);
+    wishlistBadge.textContent = wishlist.size;
+    wishlistBadge.style.display = wishlist.size ? "block" : "none";
+    cartBadge.textContent = cartCount;
+    cartBadge.style.display = cartCount ? "block" : "none";
+  }
+
+  // ------------------------------------------------------------------
+  // Filter / sort / paginate
+  // ------------------------------------------------------------------
+  function getFiltered() {
+    return PRODUCTS.filter(p => {
+      if (state.categories.size && !state.categories.has(p.category)) return false;
+      if (state.genders.size && !state.genders.has(p.gender)) return false;
+      if (state.brands.size && !state.brands.has(p.brand)) return false;
+      if (state.shapes.size && !state.shapes.has(p.shape)) return false;
+      if (state.colors.size && !state.colors.has((p.color || "").toUpperCase())) return false;
+      if (state.inStockOnly && !(p.stock > 0)) return false;
+      if (p.price > state.maxPrice) return false;
+      if (state.search && !(`${p.brand} ${p.name} ${p.category} ${p.shape} ${p.gender}`.toLowerCase().includes(state.search))) return false;
+      return true;
+    });
+  }
+
+  function getSorted(list) {
+    const arr = list.slice();
+    if (state.sort === "price-asc") arr.sort((a, b) => a.price - b.price);
+    else if (state.sort === "price-desc") arr.sort((a, b) => b.price - a.price);
+    else if (state.sort === "newest") arr.sort((a, b) => b.id - a.id);
+    else arr.sort((a, b) => b.rating - a.rating); // popularity
+    return arr;
+  }
+
+  const grid = document.getElementById("productGrid");
+  const resultsCount = document.getElementById("resultsCount");
+  const paginationEl = document.getElementById("paginationEl");
+
+  function render() {
+    const filtered = getSorted(getFiltered());
+    const total = filtered.length;
+    const size = state.pageSize > 0 ? state.pageSize : Math.max(total, 1);
+    const totalPages = Math.max(1, Math.ceil(total / size));
+    state.page = Math.min(state.page, totalPages);
+    const start = (state.page - 1) * size;
+    const pageItems = filtered.slice(start, start + size);
+
+    resultsCount.textContent = `${total} result${total === 1 ? "" : "s"}`;
+
+    if (!pageItems.length) {
+      grid.innerHTML = `<div class="no-results"><strong>No products match those filters</strong>Try clearing a filter or widening your price range.</div>`;
+    } else {
+      grid.innerHTML = pageItems.map(p => `
+        <div class="product-card" data-id="${p.id}">
+          <div class="product-thumb">
+            ${p.flag ? `<span class="product-flag${p.flag === 'SALE' ? ' sale' : ''}">${esc(p.flag)}</span>` : ''}
+            <button class="wishlist-btn${wishlist.has(p.id) ? ' active' : ''}" data-id="${p.id}" title="Add to wishlist">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
+            </button>
+            <img class="product-photo" src="${esc(window.optixProductImage ? optixProductImage(p) : (p.image || ""))}" alt="${esc(p.brand)} ${esc(p.name)}" loading="lazy">
+          </div>
+          <div class="product-info">
+            <div class="brand">${esc(p.brand)}</div>
+            <h4>${esc(p.name)}</h4>
+            <div class="price-row"><span class="price">₹${p.price.toLocaleString('en-IN')}${p.originalPrice ? ` <s style="font-weight:400;font-size:.8em;color:var(--ink-soft)">₹${p.originalPrice.toLocaleString('en-IN')}</s>` : ''}</span><span class="rating">★ ${p.rating}</span></div>
+            ${p.stock > 0
+              ? `<button class="add-cart-btn${cart.has(p.id) ? ' added' : ''}" data-id="${p.id}">${cart.has(p.id) ? '✓ In Cart' : 'Add to Cart'}</button>`
+              : `<button class="add-cart-btn" disabled style="opacity:.55;cursor:not-allowed">Out of stock</button>`}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    if (totalPages <= 1) paginationEl.innerHTML = ""; else renderPagination(totalPages);
+  }
+
+  function renderPagination(totalPages) {
+    let html = `<button id="pgPrev" ${state.page === 1 ? "disabled" : ""}>«</button>`;
+    for (let i = 1; i <= totalPages; i++) {
+      html += `<button class="pg-num${i === state.page ? ' active' : ''}" data-page="${i}">${i}</button>`;
+    }
+    html += `<button id="pgNext" ${state.page === totalPages ? "disabled" : ""}>»</button>`;
+    paginationEl.innerHTML = html;
+
+    document.getElementById("pgPrev").addEventListener("click", () => { state.page = Math.max(1, state.page - 1); render(); scrollToTop(); });
+    document.getElementById("pgNext").addEventListener("click", () => { state.page = Math.min(totalPages, state.page + 1); render(); scrollToTop(); });
+    paginationEl.querySelectorAll(".pg-num").forEach(btn => {
+      btn.addEventListener("click", () => { state.page = parseInt(btn.dataset.page, 10); render(); scrollToTop(); });
+    });
+  }
+
+  function scrollToTop() {
+    document.querySelector(".listing-results").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  // ------------------------------------------------------------------
+  // Wishlist / cart clicks (event delegation, since cards re-render)
+  // ------------------------------------------------------------------
+  grid.addEventListener("click", (e) => {
+    if (!e.target.closest(".wishlist-btn") && !e.target.closest(".add-cart-btn")) {
+      const card = e.target.closest(".product-card");
+      if (card) { window.location.href = "product.html?id=" + card.dataset.id; return; }
+    }
+    const wishBtn = e.target.closest(".wishlist-btn");
+    if (wishBtn) {
+      const id = parseInt(wishBtn.dataset.id, 10);
+      const product = PRODUCTS.find(p => p.id === id);
+      if (wishlist.has(id)) {
+        wishlist.delete(id);
+        showToast(`Removed "${product.name}" from wishlist`);
+      } else {
+        wishlist.add(id);
+        showToast(`Added "${product.name}" to wishlist`);
+      }
+      saveWishlist();
+      wishBtn.classList.toggle("active");
+      updateBadges();
+      return;
+    }
+
+    const cartBtn = e.target.closest(".add-cart-btn");
+    if (cartBtn) {
+      const id = parseInt(cartBtn.dataset.id, 10);
+      const product = PRODUCTS.find(p => p.id === id);
+      cart.set(id, (cart.get(id) || 0) + 1);
+      saveCart();
+      cartBtn.textContent = "✓ In Cart";
+      cartBtn.classList.add("added");
+      showToast(`Added "${product.name}" to cart`);
+      updateBadges();
+    }
+  });
+
+  // Header wishlist / cart links now navigate straight to wishlist.html /
+  // cart.html (see those files) instead of just popping a toast here.
+
+  // ------------------------------------------------------------------
+  // Filters (all groups are built from the live data)
+  // ------------------------------------------------------------------
+  const priceRange = document.getElementById("priceRange");
+  const priceValue = document.getElementById("priceValue");
+  priceRange.addEventListener("input", () => {
+    priceValue.textContent = `\u20b9${parseInt(priceRange.value, 10).toLocaleString('en-IN')}`;
+  });
+
+  function countBy(list, key) {
+    const m = new Map();
+    list.forEach(p => m.set(p[key], (m.get(p[key]) || 0) + 1));
+    return m;
+  }
+
+  function checkRow(cls, value, label, count, checked) {
+    return `<label><input type="checkbox" class="${cls}" value="${esc(value)}"${checked ? " checked" : ""}> ${esc(label)} <span class="cnt">(${count})</span></label>`;
+  }
+
+  function buildFilters(list) {
+    // Category
+    const cats = countBy(list, "category");
+    const catOrder = Object.keys(CATEGORY_LABELS).filter(c => c !== "all");
+    [...cats.keys()].forEach(c => { if (!catOrder.includes(c)) catOrder.push(c); });
+    document.getElementById("categoryFilters").innerHTML = catOrder
+      .filter(c => cats.has(c))
+      .map(c => checkRow("f-category", c, CATEGORY_LABELS[c] || prettify(c), cats.get(c), state.categories.has(c))).join("");
+
+    // Gender
+    const genders = countBy(list, "gender");
+    const gOrder = ["men", "women", "unisex"];
+    [...genders.keys()].forEach(g => { if (!gOrder.includes(g)) gOrder.push(g); });
+    document.getElementById("genderFilters").innerHTML = gOrder
+      .map(g => checkRow("f-gender", g, GENDER_LABELS[g] || prettify(g), genders.get(g) || 0, false)).join("");
+
+    // Brand
+    const brands = countBy(list, "brand");
+    document.getElementById("brandFilters").innerHTML = [...brands.keys()].sort((a, b) => a.localeCompare(b))
+      .map(b => checkRow("f-brand", b, b, brands.get(b), false)).join("");
+
+    // Shapes: admin list + any shape used by a product but missing from the list
+    const shapes = countBy(list, "shape");
+    const shapeList = SHAPES.slice();
+    [...shapes.keys()].forEach(code => { if (code && !shapeList.some(s => s.code === code)) shapeList.push({ code, label: prettify(code) }); });
+    document.getElementById("shapeFilters").innerHTML = shapeList
+      .map(sh => checkRow("f-shape", sh.code, sh.label, shapes.get(sh.code) || 0, false)).join("");
+
+    // Colours
+    const colors = countBy(list.map(p => ({ color: (p.color || "").toUpperCase() })), "color");
+    const colorList = COLORS.map(c => ({ hex: String(c.hex).toUpperCase(), label: c.label }));
+    [...colors.keys()].forEach(hex => { if (hex && !colorList.some(c => c.hex === hex)) colorList.push({ hex, label: hex }); });
+    document.getElementById("colorFilters").innerHTML = colorList
+      .map(c => `<span class="swatch f-color" data-color="${esc(c.hex)}" title="${esc(c.label)} (${colors.get(c.hex) || 0})" style="background:${esc(c.hex)}"></span>`).join("");
+    document.querySelectorAll(".f-color").forEach(sw => {
+      sw.addEventListener("click", () => { sw.classList.toggle("active"); applyFilters(); });
+    });
+  }
+
+  function applyFilters(toast) {
+    const vals = sel => new Set([...document.querySelectorAll(sel)].map(el => el.value));
+    state.categories = vals(".f-category:checked");
+    state.genders = vals(".f-gender:checked");
+    state.brands = vals(".f-brand:checked");
+    state.shapes = vals(".f-shape:checked");
+    state.colors = new Set([...document.querySelectorAll(".f-color.active")].map(el => el.dataset.color));
+    state.inStockOnly = document.getElementById("inStockOnly").checked;
+    state.maxPrice = parseInt(priceRange.value, 10);
+    state.page = 1;
+    render();
+    if (toast) showToast("Filters applied");
+  }
+
+  // Auto-apply on any change (checkboxes are re-created, so delegate from the sidebar)
+  document.querySelector(".filters").addEventListener("change", () => applyFilters());
+  priceRange.addEventListener("change", () => applyFilters());
+  document.getElementById("applyFiltersBtn").addEventListener("click", () => applyFilters(true));
+
+  document.getElementById("clearFiltersBtn").addEventListener("click", (e) => {
+    e.preventDefault();
+    document.querySelectorAll(".filters input[type=checkbox]").forEach(el => el.checked = false);
+    document.querySelectorAll(".f-color").forEach(el => el.classList.remove("active"));
+    priceRange.value = priceRange.max;
+    priceValue.textContent = `\u20b9${parseInt(priceRange.max, 10).toLocaleString('en-IN')}`;
+    document.getElementById("navSearchInput").value = "";
+    state.categories = new Set();
+    state.genders = new Set();
+    state.brands = new Set();
+    state.shapes = new Set();
+    state.colors = new Set();
+    state.inStockOnly = false;
+    state.maxPrice = Infinity;
+    state.search = "";
+    state.page = 1;
+    render();
+    showToast("Showing all products");
+  });
+
+  document.getElementById("pageSizeSelect").addEventListener("change", (e) => {
+    state.pageSize = parseInt(e.target.value, 10) || 0;
+    state.page = 1;
+    render();
+  });
+
+  // ------------------------------------------------------------------
+  // Sort
+  // ------------------------------------------------------------------
+  document.getElementById("sortSelect").addEventListener("change", (e) => {
+    state.sort = e.target.value;
+    state.page = 1;
+    render();
+  });
+
+  // ------------------------------------------------------------------
+  // Search (navbar) — filters live as you type
+  // ------------------------------------------------------------------
+  const navSearchInput = document.getElementById("navSearchInput");
+  let searchDebounce = null;
+  navSearchInput.addEventListener("input", () => {
+    clearTimeout(searchDebounce);
+    searchDebounce = setTimeout(() => {
+      state.search = navSearchInput.value.trim().toLowerCase();
+      state.page = 1;
+      render();
+    }, 200);
+  });
+
+  // ------------------------------------------------------------------
+  // Init
+  // ------------------------------------------------------------------
+  document.title = `${CATEGORY_LABELS[CATEGORY] || prettify(CATEGORY)} — OPTIX`;
+  const crumb = document.querySelector(".breadcrumb");
+  if (crumb) crumb.innerHTML = `<a href="index.html">Home</a> &nbsp;/&nbsp; ${esc(CATEGORY_LABELS[CATEGORY] || prettify(CATEGORY))}`;
+  updateBadges();
+  grid.innerHTML = `<div class="no-results"><strong>Loading frames…</strong></div>`;
+
+  // Frame shapes / colours managed in the admin panel (optional - falls back to the defaults above)
+  const optionsReq = fetch("catalog?options=1", { credentials: "same-origin" })
+    .then(r => r.ok ? r.json() : null)
+    .then(o => {
+      if (o && Array.isArray(o.shapes) && o.shapes.length) SHAPES = o.shapes;
+      if (o && Array.isArray(o.colors) && o.colors.length) COLORS = o.colors;
+    })
+    .catch(() => {});
+
+  // Always load the whole catalogue; category / brand / etc. are filtered client-side.
+  const productsReq = fetch("catalog", { credentials: "same-origin" })
+    .then(r => { if (!r.ok) throw new Error(); return r.json(); });
+
+  Promise.all([productsReq, optionsReq])
+    .then(([list]) => {
+      PRODUCTS = list;
+      const top = Math.max(1000, ...list.map(p => p.price));
+      const max = Math.ceil(top / 500) * 500;
+      const min = list.length ? Math.floor(Math.min(...list.map(p => p.price)) / 100) * 100 : 0;
+      priceRange.min = min; priceRange.max = max; priceRange.value = max;
+      priceValue.textContent = `\u20b9${max.toLocaleString('en-IN')}`;
+      document.getElementById("priceMin").textContent = `\u20b9${min.toLocaleString('en-IN')}`;
+      buildFilters(list);
+      render();
+    })
+    .catch(() => {
+      grid.innerHTML = `<div class="no-results"><strong>Couldn't load products</strong>Please refresh the page or try again in a moment.</div>`;
+      resultsCount.textContent = "";
+    });
+})();
+</script>
+</body>
+</html>

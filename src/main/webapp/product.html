@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Product — OPTIX</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  .pd { max-width: 1100px; margin: 0 auto; padding: 8px 24px 60px; }
+  .pd-grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 40px; align-items: start; }
+  .pd-media { background: var(--violet-50); border: 1px solid var(--line); border-radius: var(--radius-l); aspect-ratio: 1/0.86; display: flex; align-items: center; justify-content: center; overflow: hidden; position: relative; }
+  .pd-media img { width: 100%; height: 100%; object-fit: cover; }
+  .pd-flag { position: absolute; top: 14px; left: 14px; font-size: .72rem; font-weight: 700; padding: 5px 11px; border-radius: 999px; background: var(--violet-700); color: #fff; }
+  .pd-flag.sale { background: var(--green); }
+  .pd-brand { font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); }
+  .pd h1 { font-family: var(--font-display); font-size: 1.9rem; margin: 6px 0 10px; color: var(--violet-900); }
+  .pd-rating { color: var(--gold); font-weight: 700; font-size: .95rem; }
+  .pd-price { font-family: var(--font-display); font-size: 1.9rem; font-weight: 700; margin: 14px 0 4px; }
+  .pd-price s { font-size: 1.05rem; font-weight: 400; color: var(--ink-soft); margin-left: 8px; }
+  .pd-price em { font-style: normal; font-size: .9rem; color: var(--green); font-weight: 700; margin-left: 8px; }
+  .pd-tax { color: var(--ink-soft); font-size: .8rem; margin-bottom: 18px; }
+  .pd-stock { font-weight: 600; font-size: .9rem; margin-bottom: 18px; }
+  .pd-stock.in { color: var(--green); } .pd-stock.low { color: #c77a10; } .pd-stock.out { color: var(--red); }
+  .pd-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 26px; }
+  .pd-actions .btn { padding: 13px 26px; font-size: .95rem; cursor: pointer; }
+  .pd-actions .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .pd-heart.active { color: var(--red); border-color: var(--red); }
+  .pd-desc { color: var(--ink-soft); line-height: 1.65; margin: 0 0 22px; }
+  .pd-specs { width: 100%; border-collapse: collapse; font-size: .9rem; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .pd-specs td { padding: 11px 14px; border-bottom: 1px solid var(--line); }
+  .pd-specs tr:last-child td { border-bottom: 0; }
+  .pd-specs td:first-child { color: var(--ink-soft); width: 38%; background: var(--violet-50); }
+  .pd-dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; vertical-align: -1px; margin-right: 6px; border: 1px solid rgba(0,0,0,.15); }
+  .pd-related { margin-top: 56px; }
+  .pd-related h2 { font-family: var(--font-display); font-size: 1.4rem; margin: 0 0 18px; }
+  .product-card { cursor: pointer; }
+  .product-photo { display:block; width:100%; height:100%; object-fit:cover; border-radius: inherit; }
+  .pd-msg { text-align: center; padding: 80px 20px; color: var(--ink-soft); }
+  @media (max-width: 800px) { .pd-grid { grid-template-columns: 1fr; gap: 24px; } }
+  .rx { border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; margin-bottom: 20px; background: #fff; }
+  .rx-title { font-weight: 700; font-size: .95rem; margin-bottom: 10px; color: var(--violet-900); }
+  .rx-opt { display: flex; align-items: center; gap: 8px; padding: 6px 0; cursor: pointer; font-weight: 600; font-size: .92rem; }
+  .rx-opt span { font-weight: 400; color: var(--ink-soft); font-size: .82rem; }
+  .rx-panel { margin-top: 12px; padding-top: 14px; border-top: 1px dashed var(--line); }
+  .rx-panel[hidden] { display: none; }
+  .rx-head, .rx-row { display: grid; grid-template-columns: 92px 1fr 1fr 1fr; gap: 8px; align-items: center; }
+  .rx-head { font-size: .7rem; font-weight: 700; letter-spacing: .08em; color: var(--ink-soft); margin-bottom: 6px; }
+  .rx-row { margin-bottom: 8px; }
+  .rx-eye { font-weight: 600; font-size: .85rem; }
+  .rx select { width: 100%; padding: 9px 8px; border: 1px solid var(--line); border-radius: 9px; background: #fff; font: inherit; font-size: .88rem; }
+  .rx select:disabled { background: var(--violet-50); color: var(--ink-soft); }
+  .rx-same { display: flex; align-items: center; gap: 8px; font-size: .85rem; margin: 6px 0 12px; cursor: pointer; }
+  .rx-pd { display: grid; grid-template-columns: 92px 1fr; gap: 8px; align-items: center; margin-bottom: 8px; font-size: .85rem; font-weight: 600; }
+  .rx-pd select { max-width: 160px; }
+  .rx-kind { color: var(--violet-700); font-weight: 700; font-size: .85rem; min-height: 1.2em; }
+  .rx-err { color: var(--red); font-size: .83rem; font-weight: 600; min-height: 1.1em; margin-top: 4px; }
+  .rx-help { color: var(--ink-soft); font-size: .78rem; line-height: 1.55; margin: 8px 0 0; }
+  @media (max-width: 480px) { .rx-head, .rx-row { grid-template-columns: 70px 1fr 1fr 1fr; gap: 6px; } .rx-pd { grid-template-columns: 70px 1fr; } }
+</style>
+</head>
+<body>
+
+<header class="navbar">
+  <div class="nav-inner">
+    <a href="index.html" class="logo">OPT<span>IX</span></a>
+    <ul class="nav-links">
+      <li><a href="eyeglasses.html?category=all">All</a></li>
+      <li><a href="eyeglasses.html?category=eyeglasses">Eyeglasses</a></li>
+      <li><a href="eyeglasses.html?category=sunglasses">Sunglasses</a></li>
+      <li><a href="eyeglasses.html?category=contact-lenses">Contact Lenses</a></li>
+      <li><a href="eyeglasses.html?category=accessories">Accessories</a></li>
+    </ul>
+    <div class="nav-search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" id="navSearchInput" placeholder="Search for frames, brands...">
+    </div>
+    <div class="nav-icons">
+      <a href="login.html" id="accountLink" class="account-link" title="Account"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span id="accountName"></span></a>
+      <a href="wishlist.html" id="wishlistLink" title="Wishlist"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg><span class="badge" id="wishlistBadge" style="display:none;">0</span></a>
+      <a href="cart.html" id="cartLink" title="Cart"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg><span class="badge" id="cartBadge" style="display:none;">0</span></a>
+    </div>
+  </div>
+</header>
+
+<div class="breadcrumb"><a href="index.html">Home</a> &nbsp;/&nbsp; <a id="crumbCat" href="eyeglasses.html">Shop</a> &nbsp;/&nbsp; <span id="crumbName">Product</span></div>
+
+<div class="pd" id="pd"><div class="pd-msg">Loading…</div></div>
+
+<div class="toast" id="toast"></div>
+
+<footer>
+  <div class="footer-bottom">© 2026 OPTIX. All rights reserved.</div>
+</footer>
+
+<script src="js/main.js"></script>
+<script src="js/products.js"></script>
+<script src="js/optix-power.js"></script>
+<script>
+(function () {
+  var root = document.getElementById("pd");
+  if (typeof OptixPower === "undefined") { root.innerHTML = '<div class="pd-msg">Couldn\'t load this product.<br><small style="color:#999">Details: js/optix-power.js was not found (check the file name is lowercase and redeploy).</small></div>'; return; }
+  var id = parseInt(new URLSearchParams(location.search).get("id"), 10);
+  var CAT = { eyeglasses: "Eyeglasses", sunglasses: "Sunglasses", "contact-lenses": "Contact Lenses", accessories: "Accessories" };
+  var SHAPE = { round: "Round", square: "Square", rect: "Rectangle", aviator: "Aviator", cateye: "Cat eye" };
+  var COLOR = { "#1D1633": "Black", "#B23A3A": "Red", "#3A5CB2": "Blue", "#5F3AF0": "Violet", "#C79A3B": "Gold", "#8A8A8A": "Grey", "#FFFFFF": "White" };
+  var HEART = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>';
+  var toastEl = document.getElementById("toast"), toastTimer;
+
+  function esc(v) { return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function inr(n) { return "\u20B9" + Number(n).toLocaleString("en-IN"); }
+  function toast(m) { toastEl.textContent = m; toastEl.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(function () { toastEl.classList.remove("show"); }, 2200); }
+  function msg(html) { root.innerHTML = '<div class="pd-msg">' + html + '</div>'; }
+
+  function media(p) {
+    return p.image ? '<img src="' + esc(p.image) + '" alt="' + esc(p.brand + " " + p.name) + '">' : optixShapeIcon(p.shape, 260, 130, p.color);
+  }
+
+  function rxHtml(p) {
+    if (!OptixPower.supports(p)) return "";
+    function row(k, label) {
+      return '<div class="rx-row"><div class="rx-eye">' + label + '</div>' +
+        '<select id="' + k + 'S" aria-label="' + label + ' SPH">' + OptixPower.options("sph") + '</select>' +
+        '<select id="' + k + 'C" aria-label="' + label + ' CYL">' + OptixPower.options("cyl") + '</select>' +
+        '<select id="' + k + 'A" aria-label="' + label + ' AXIS">' + OptixPower.options("axis") + '</select></div>';
+    }
+    return '<div class="rx" id="rx"><div class="rx-title">Lenses</div>' +
+      '<label class="rx-opt"><input type="radio" name="rxMode" value="none" checked> Frame only <span>(no power)</span></label>' +
+      '<label class="rx-opt"><input type="radio" name="rxMode" value="power"> Add my eye power <span>(Myopia / Hypermetropia / Astigmatism)</span></label>' +
+      '<div class="rx-panel" id="rxPanel" hidden>' +
+        '<div class="rx-head"><span></span><span>SPH</span><span>CYL</span><span>AXIS</span></div>' +
+        row("r", "Right eye") + row("l", "Left eye") +
+        '<label class="rx-same"><input type="checkbox" id="rxSame"> Left eye is the same as right eye</label>' +
+        '<div class="rx-pd"><label for="rxPd">PD (optional)</label><select id="rxPd">' + OptixPower.options("pd") + '</select></div>' +
+        '<div class="rx-kind" id="rxKind"></div><div class="rx-err" id="rxErr" role="alert"></div>' +
+        '<p class="rx-help"><b>SPH</b>: a minus (\u2212) value means Myopia (trouble seeing far), a plus (+) value means Hypermetropia (trouble seeing near). ' +
+        '<b>CYL</b> and <b>AXIS</b> are only needed if your prescription has them (astigmatism). You will find all of these on your eye test report.</p>' +
+      '</div></div>';
+  }
+
+  /** Wires up the power box; returns { save() } - save() stores/clears the power and returns false if it is invalid. */
+  function initRx(p) {
+    var box = document.getElementById("rx");
+    if (!box) return { save: function () { return true; } };
+    var $ = function (id) { return document.getElementById(id); };
+    var panel = $("rxPanel"), same = $("rxSame"), kind = $("rxKind"), err = $("rxErr");
+    var KEYS = ["S", "C", "A"];
+
+    function mode() { return box.querySelector('input[name="rxMode"]:checked').value; }
+    function eye(k) {
+      var c = +$(k + "C").value;
+      return { s: +$(k + "S").value, c: c, a: c ? +$(k + "A").value : 0 };
+    }
+    function read() { return { r: eye("r"), l: eye("l"), pd: $("rxPd").value ? +$("rxPd").value : null }; }
+    function refresh() {
+      KEYS.forEach(function (k) { if (same.checked) $("l" + k).value = $("r" + k).value; $("l" + k).disabled = same.checked; });
+      kind.textContent = OptixPower.hint(read());
+      err.textContent = "";
+    }
+
+    box.addEventListener("change", function (e) {
+      if (e.target.name === "rxMode") panel.hidden = mode() !== "power";
+      refresh();
+    });
+
+    var saved = OptixPower.get(p.id);
+    if (saved && saved.r && saved.l) {
+      box.querySelector('input[value="power"]').checked = true;
+      panel.hidden = false;
+      $("rS").value = Number(saved.r.s).toFixed(2); $("rC").value = Number(saved.r.c).toFixed(2); $("rA").value = saved.r.a || 0;
+      $("lS").value = Number(saved.l.s).toFixed(2); $("lC").value = Number(saved.l.c).toFixed(2); $("lA").value = saved.l.a || 0;
+      $("rxPd").value = saved.pd || "";
+      same.checked = saved.r.s === saved.l.s && saved.r.c === saved.l.c && saved.r.a === saved.l.a;
+    }
+    refresh();
+
+    return {
+      save: function () {
+        if (mode() !== "power") { OptixPower.clear(p.id); return true; }
+        var rx = read(), msg = OptixPower.validate(rx);
+        if (msg) { err.textContent = msg; toast(msg); box.scrollIntoView({ behavior: "smooth", block: "center" }); return false; }
+        OptixPower.set(p.id, rx);
+        return true;
+      }
+    };
+  }
+
+  function render(list) {
+    var p = list.filter(function (x) { return x.id === id; })[0];
+    if (!p) { msg("This product isn't available any more. <a href=\"eyeglasses.html\">Browse all frames</a>"); return; }
+
+    document.title = p.brand + " " + p.name + " \u2014 OPTIX";
+    document.getElementById("crumbName").textContent = p.name;
+    var cat = document.getElementById("crumbCat");
+    cat.textContent = CAT[p.category] || "Shop";
+    cat.href = "eyeglasses.html?category=" + encodeURIComponent(p.category);
+
+    var onSale = p.originalPrice && p.originalPrice > p.price;
+    var pct = onSale ? Math.round((1 - p.price / p.originalPrice) * 100) : 0;
+    var flag = onSale ? '<span class="pd-flag sale">' + pct + '% OFF</span>' : (p.flag ? '<span class="pd-flag' + (p.flag === "SALE" ? " sale" : "") + '">' + esc(p.flag) + '</span>' : "");
+    var stock = p.stock <= 0 ? '<div class="pd-stock out">Out of stock</div>'
+      : p.stock <= 5 ? '<div class="pd-stock low">Only ' + p.stock + ' left</div>' : '<div class="pd-stock in">In stock</div>';
+    var wl = OptixStore.getWishlist(), cart = OptixStore.getCart();
+
+    root.innerHTML =
+      '<div class="pd-grid"><div class="pd-media">' + flag + media(p) + '</div><div>' +
+        '<div class="pd-brand">' + esc(p.brand) + '</div><h1>' + esc(p.name) + '</h1>' +
+        '<div class="pd-rating">\u2605 ' + p.rating + '</div>' +
+        '<div class="pd-price">' + inr(p.price) + (onSale ? '<s>' + inr(p.originalPrice) + '</s><em>' + pct + '% off</em>' : '') + '</div>' +
+        '<div class="pd-tax">Inclusive of all taxes. ' + (p.price >= 999 ? "Free shipping." : "Free shipping on orders of \u20B9999+.") + '</div>' + stock + rxHtml(p) +
+        '<div class="pd-actions">' +
+          '<button class="btn btn-primary" id="addBtn"' + (p.stock <= 0 ? " disabled" : "") + '>' + (cart.has(p.id) ? "\u2713 In Cart \u2013 add another" : "Add to Cart") + '</button>' +
+          '<button class="btn btn-outline" id="buyBtn"' + (p.stock <= 0 ? " disabled" : "") + '>Buy Now</button>' +
+          '<button class="btn btn-outline pd-heart' + (wl.has(p.id) ? " active" : "") + '" id="wishBtn" aria-label="Toggle wishlist">' + HEART + '</button>' +
+        '</div>' +
+        (p.description ? '<p class="pd-desc">' + esc(p.description) + '</p>' : '') +
+        '<table class="pd-specs"><tr><td>Category</td><td>' + esc(CAT[p.category] || p.category) + '</td></tr>' +
+          (OptixPower.supports(p) ? '<tr><td>Prescription</td><td>Power lenses available \u2013 myopia, hypermetropia &amp; astigmatism</td></tr>' : '') +
+          '<tr><td>Frame shape</td><td>' + esc(SHAPE[p.shape] || p.shape) + '</td></tr>' +
+          '<tr><td>Gender</td><td>' + esc(String(p.gender || "unisex").replace(/^./, function (c) { return c.toUpperCase(); })) + '</td></tr>' +
+          '<tr><td>Frame colour</td><td><span class="pd-dot" style="background:' + esc(p.color) + '"></span>' + esc(COLOR[p.color] || p.color) + '</td></tr></table>' +
+      '</div></div>' +
+      '<div class="pd-related" id="related"></div>';
+
+    var rxApi = initRx(p);
+
+    function addToCart() {
+      if (!rxApi.save()) return false;
+      var c = OptixStore.getCart();
+      var qty = (c.get(p.id) || 0) + 1;
+      if (qty > p.stock) { toast("Only " + p.stock + " available"); return false; }
+      c.set(p.id, qty); OptixStore.saveCart(c); OptixStore.refreshBadges();
+      return true;
+    }
+    document.getElementById("addBtn").addEventListener("click", function () {
+      if (addToCart()) { this.textContent = "\u2713 In Cart \u2013 add another"; toast('Added "' + p.name + '" to cart'); }
+    });
+    document.getElementById("buyBtn").addEventListener("click", function () {
+      if (OptixStore.getCart().has(p.id)) { if (rxApi.save()) location.href = "cart.html"; }
+      else if (addToCart()) location.href = "cart.html";
+    });
+    document.getElementById("wishBtn").addEventListener("click", function () {
+      var w = OptixStore.getWishlist();
+      if (w.has(p.id)) { w["delete"](p.id); toast("Removed from wishlist"); } else { w.add(p.id); toast("Added to wishlist"); }
+      OptixStore.saveWishlist(w); OptixStore.refreshBadges(); this.classList.toggle("active", w.has(p.id));
+    });
+
+    // more from the same category
+    var rel = list.filter(function (x) { return x.id !== p.id && x.category === p.category; }).slice(0, 4);
+    if (rel.length) {
+      document.getElementById("related").innerHTML = '<h2>You may also like</h2><div class="product-grid">' + rel.map(function (r) {
+        return '<div class="product-card" data-id="' + r.id + '"><div class="product-thumb" style="overflow:hidden;">' +
+          (r.image ? '<img class="product-photo" src="' + esc(r.image) + '" alt="">' : optixShapeIcon(r.shape, 110, 55)) +
+          '</div><div class="product-info"><div class="brand">' + esc(r.brand) + '</div><h4>' + esc(r.name) + '</h4>' +
+          '<div class="price-row"><span class="price">' + inr(r.price) + '</span><span class="rating">\u2605 ' + r.rating + '</span></div></div></div>';
+      }).join("") + '</div>';
+      document.getElementById("related").addEventListener("click", function (e) {
+        var card = e.target.closest(".product-card");
+        if (card) location.href = "product.html?id=" + card.dataset.id;
+      });
+    }
+  }
+
+  if (!id) { msg("No product selected. <a href=\"eyeglasses.html\">Browse all frames</a>"); return; }
+  fetch("catalog", { credentials: "same-origin" })
+    .then(function (r) { if (!r.ok) throw new Error("catalog request failed (HTTP " + r.status + ")"); return r.json(); })
+    .then(function (list) { if (!Array.isArray(list)) throw new Error("catalog did not return a product list"); render(list); })
+    .catch(function (err) { console.error("Product page error:", err); msg("Couldn't load this product. Please refresh the page.<br><small style=\"color:#999\">Details: " + esc(err && err.message ? err.message : err) + "</small>"); });
+})();
+</script>
+</body>
+</html>
