@@ -260,15 +260,6 @@ The full DDL is in `src/main/resources/db/schema.sql`.
 - **Order history**: customers have no server-backed order history page.
 - **Testing**: no automated tests yet.
 
-## Screenshots
-
-Add images to a `docs/screenshots/` folder and link them here.
-
-- **Storefront**: `![Storefront](docs/screenshots/storefront.png)`
-- **Product page**: `![Product](docs/screenshots/product.png)`
-- **Checkout**: `![Checkout](docs/screenshots/checkout.png)`
-- **Admin panel**: `![Admin](docs/screenshots/admin.png)`
-
 ## Author
 
 **Akshaya K**
